@@ -2,226 +2,642 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>g3tone · Monitor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111214">
+<title>g3tone</title>
 <style>
-  :root { --bg:#111214; --card:#1B1D21; --line:#2A2D33; --line2:#3A3E46; --text:#F2F2F3; --muted:#A1A4AB; --accent:#F0A33A; --ok:#4CC38A; --err:#FF7B72; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-  main { max-width:560px; margin:0 auto; padding:16px 14px 40px; display:flex; flex-direction:column; gap:14px; }
-  h1 { margin:4px 0 0; font-size:24px; } h1 span { color:var(--accent); }
-  h2 { margin:0 0 8px; font-size:16px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px; }
+  :root { --bg:#111214; --card:#1B1D21; --card2:#24272D; --line:#2A2D33; --line2:#3A3E46; --text:#F2F2F3; --muted:#A1A4AB; --soft:#B8BBC2;
+          --accent:#F0A33A; --accentInk:#1A1206; --ok:#4CC38A; --okInk:#08130D; --err:#FF7B72; --noteBg:#1F1A12; --noteLine:#4A3A1E; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--text); font:16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  body { padding-bottom:84px; }
+  header { position:sticky; top:0; z-index:5; background:var(--bg); display:flex; align-items:center; justify-content:space-between; gap:8px; padding:14px 16px 10px; border-bottom:1px solid var(--line); }
+  .logo { font-weight:800; font-size:22px; letter-spacing:-.5px; } .logo span { color:var(--accent); }
+  main { max-width:560px; margin:0 auto; padding:14px 14px 24px; display:flex; flex-direction:column; gap:14px; }
+  h2 { margin:0; font-size:21px; } h3 { margin:0; font-size:15px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:14px; display:flex; flex-direction:column; gap:10px; }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  button { min-height:44px; padding:0 14px; border-radius:10px; border:1px solid var(--line2); background:#24272D; color:var(--text); font:inherit; font-size:15px; }
-  button.primary { background:var(--accent); color:#1A1206; border:0; font-weight:600; }
-  button:disabled { opacity:.45; }
-  select, input { min-height:44px; border-radius:10px; border:1px solid var(--line2); background:var(--bg); color:var(--text); font:inherit; padding:0 10px; }
-  input[type=number] { width:90px; }
-  label { font-size:13px; color:var(--muted); display:flex; flex-direction:column; gap:4px; }
-  .status { font-size:14px; color:var(--muted); }
-  .status.ok { color:var(--ok); } .status.err { color:var(--err); }
-  #log { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; max-height:55vh; overflow-y:auto; }
-  #log li { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:8px 10px; }
-  #log .t { font-size:14px; } #log .h { font:12px/1.4 ui-monospace, Menlo, Consolas, monospace; color:var(--muted); word-break:break-all; }
-  #log li.out .t { color:var(--accent); }
-  .learned { font:13px ui-monospace, Menlo, Consolas, monospace; color:var(--muted); white-space:pre-wrap; }
-  small { color:var(--muted); }
+  .spread { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  button { min-height:44px; padding:0 14px; border-radius:12px; border:1px solid var(--line2); background:var(--card2); color:var(--text); font:inherit; font-size:15px; cursor:pointer; }
+  button.primary { background:var(--accent); color:var(--accentInk); border:0; font-weight:700; font-size:16px; min-height:52px; }
+  button.chip { min-height:38px; border-radius:999px; font-size:14px; padding:0 12px; }
+  button:disabled { opacity:.5; cursor:default; }
+  textarea, input, select { width:100%; min-height:44px; border-radius:12px; border:1px solid var(--line2); background:var(--bg); color:var(--text); font:inherit; padding:10px 12px; }
+  textarea { resize:none; font-size:17px; }
+  label { font-size:13px; color:var(--muted); display:flex; flex-direction:column; gap:6px; }
+  .muted { color:var(--muted); font-size:13px; margin:0; }
+  .pill { display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border-radius:999px; font-size:13px; border:1px solid var(--line2); background:var(--card2); color:var(--soft); min-height:36px; }
+  .pill.ok { background:#17251E; border-color:#24523A; color:#8FE3B6; } .pill.sim { background:#2A2213; border-color:#5A4520; color:#F6DDB5; }
+  .dot { width:8px; height:8px; border-radius:50%; background:currentColor; }
+  .slot { width:100%; min-height:62px; display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:14px; background:var(--card); border:1px solid var(--line2); text-align:left; }
+  .slot.off { opacity:.55; border-color:var(--line); }
+  .num { width:30px; height:30px; flex:none; border-radius:8px; background:var(--card2); color:var(--accent); font-weight:800; display:flex; align-items:center; justify-content:center; }
+  .slot .body { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+  .slot .name { font-weight:600; font-size:15px; } .slot .cat { font-size:12px; color:var(--muted); margin-left:6px; font-weight:400; }
+  .slot .params { font-size:12.5px; color:var(--soft); }
+  .state { flex:none; min-width:44px; padding:5px 0; border-radius:999px; text-align:center; font-size:12px; font-weight:800; background:var(--ok); color:var(--okInk); }
+  .slot.off .state { background:var(--line); color:#C9CBD0; }
+  .warn { font-size:12px; color:#F6DDB5; } .missing { font-size:12px; color:var(--err); }
+  .notes { background:var(--noteBg); border:1px solid var(--noteLine); border-radius:14px; padding:12px 14px; font-size:14px; line-height:1.5; color:#E4E0D8; }
+  .grid2 { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; }
+  .banks { display:grid; grid-template-columns:repeat(10, minmax(0,1fr)); gap:4px; }
+  .banks button { padding:0; font-weight:700; } .banks button.sel { background:var(--accent); color:var(--accentInk); border:0; }
+  .patch { min-height:50px; display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:1px; text-align:left; }
+  .patch b { color:var(--accent); font-size:13px; } .patch.sel { border-color:var(--accent); background:#2A2213; }
+  .mine { display:flex; gap:8px; align-items:stretch; } .mine > button:first-child { flex:1; text-align:left; min-height:56px; display:flex; flex-direction:column; justify-content:center; }
+  .mine small { color:var(--muted); font-size:12px; }
+  #log { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; max-height:52vh; overflow-y:auto; }
+  #log li { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:7px 10px; font-size:13.5px; }
+  #log li.out { color:var(--accent); } #log .h { font:11.5px/1.4 ui-monospace, Menlo, Consolas, monospace; color:var(--muted); word-break:break-all; }
+  nav { position:fixed; left:0; right:0; bottom:0; z-index:5; display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); background:#15161A; border-top:1px solid var(--line); padding:4px 6px calc(10px + env(safe-area-inset-bottom)); }
+  nav button { background:none; border:0; color:var(--muted); font-size:12.5px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:56px; }
+  nav button.sel { color:var(--accent); font-weight:700; }
+  nav svg { width:22px; height:22px; }
+  #toast { position:fixed; left:14px; right:14px; bottom:92px; z-index:6; max-width:532px; margin:0 auto; padding:11px 14px; border-radius:12px; background:#2A2213; border:1px solid var(--accent); color:#FBE3C0; font-size:14px; display:none; }
+  #toast.err { background:#2B1716; border-color:var(--err); color:#FFD2CE; }
+  .spinner { width:18px; height:18px; border-radius:50%; border:2px solid currentColor; border-right-color:transparent; animation:spin .8s linear infinite; display:inline-block; vertical-align:-3px; margin-right:8px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .hidden { display:none !important; }
+  a { color:var(--accent); }
 </style>
 </head>
 <body>
-<main>
-  <h1>g3<span>tone</span> · Monitor</h1>
+<header>
+  <div class="logo">g3<span>tone</span></div>
+  <button id="conn" class="pill" type="button"><span class="dot" aria-hidden="true"></span><span id="connLabel">Collega G3</span></button>
+</header>
 
-  <section class="card">
-    <h2>1 · Collegamento</h2>
-    <div class="row">
-      <button class="primary" id="btnConnect" type="button">Collega il G3</button>
-      <button id="btnEditor" type="button" disabled>Attiva modalità editor</button>
+<main>
+  <!-- ===================== SUONO ===================== -->
+  <section id="tab-suono">
+    <div class="card">
+      <label for="req">Descrivi il suono: chitarrista, brano, album o aggettivi. Oppure un ritocco.</label>
+      <textarea id="req" rows="2" placeholder="es. John Scofield in “A Go Go”"></textarea>
+      <div class="row" id="chips"></div>
+      <button id="go" class="primary" type="button">Crea e invia al G3</button>
+      <p class="muted" id="goHint"></p>
     </div>
-    <div class="row">
-      <label>Ingresso <select id="selIn"></select></label>
-      <label>Uscita <select id="selOut"></select></label>
+
+    <div id="result" class="hidden" style="display:flex;flex-direction:column;gap:10px;margin-top:14px">
+      <div class="spread">
+        <h2 id="pName"></h2>
+        <span class="muted" id="pState"></span>
+      </div>
+      <p class="muted" id="pReq"></p>
+      <div id="slots" style="display:flex;flex-direction:column;gap:8px"></div>
+      <div id="warns"></div>
+      <div class="notes" id="pNotes"></div>
+      <div class="grid2">
+        <button id="undo" type="button">Annulla modifica</button>
+        <button id="save" type="button">Salva tra le mie</button>
+      </div>
+      <div class="grid2">
+        <button id="resend" type="button">Reinvia al G3</button>
+        <button id="newSound" type="button">Nuovo suono</button>
+      </div>
+      <p class="muted" style="text-align:center">Per tenerla sul pedale premi STORE sul G3.</p>
     </div>
-    <div class="status" id="status">Collega il G3 col cavo, accendilo e premi “Collega il G3”.</div>
   </section>
 
-  <section class="card">
-    <h2>2 · Messaggi dal pedale</h2>
-    <small>Attiva la modalità editor, poi gira le manopole o cambia effetto sul G3.</small>
-    <div class="row">
-      <button id="btnClear" type="button">Pulisci</button>
-      <button id="btnCopy" type="button">Copia registro</button>
-      <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" id="chkOut" checked> mostra anche i messaggi inviati</label>
+  <!-- ===================== PRESET ===================== -->
+  <section id="tab-preset" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+    <h2>Preset del G3</h2>
+    <div class="banks" id="banks" role="group" aria-label="Banco"></div>
+    <div class="grid2" id="patches"></div>
+    <h3 style="margin-top:6px">Le mie patch</h3>
+    <p class="muted">Le patch salvate qui fanno anche da esempio per Claude nelle richieste successive.</p>
+    <div id="mine" style="display:flex;flex-direction:column;gap:8px"></div>
+  </section>
+
+  <!-- ===================== MONITOR ===================== -->
+  <section id="tab-monitor" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+    <h2>Monitor</h2>
+    <div class="card">
+      <h3>Impara un effetto</h3>
+      <p class="muted">Scegli l'effetto, premi “Impara”, poi selezionalo sul pedale in uno slot qualsiasi. Senza questo passo l'app imposta i parametri ma non può cambiare il tipo di effetto.</p>
+      <select id="learnSel" aria-label="Effetto da imparare"></select>
+      <div class="row"><button id="learnBtn" type="button">Impara</button><button id="editorBtn" type="button">Attiva modalità editor</button></div>
+      <p class="muted" id="learnStatus"></p>
     </div>
+    <div class="spread"><h3>Messaggi MIDI</h3><span class="muted" id="logCount"></span></div>
+    <div class="row"><button id="logClear" type="button">Pulisci</button><button id="logCopy" type="button">Copia registro</button></div>
     <ol id="log"></ol>
   </section>
 
-  <section class="card">
-    <h2>3 · Prova di invio</h2>
-    <div class="row">
-      <label>Slot <select id="tSlot"></select></label>
-      <label>Parametro <select id="tParam"></select></label>
-      <label>Valore <input type="number" id="tVal" value="50" min="0" max="16383"></label>
-      <button id="btnSend" type="button" disabled>Invia</button>
+  <!-- ===================== IMPOSTAZIONI ===================== -->
+  <section id="tab-set" class="hidden" style="display:flex;flex-direction:column;gap:12px">
+    <h2>Impostazioni</h2>
+    <div class="card">
+      <label for="apiKey">Chiave API Anthropic</label>
+      <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-…">
+      <p class="muted">Resta solo nel browser di questo telefono. Si crea su <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>.</p>
+      <label for="model">Modello</label>
+      <select id="model">
+        <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (consigliato)</option>
+        <option value="claude-opus-5-5">Claude Opus 5.5 (più accurato, più costoso)</option>
+        <option value="claude-haiku-5-5">Claude Haiku 5.5 (più veloce, economico)</option>
+      </select>
     </div>
-    <div class="row">
-      <label>Patch (0–99) <input type="number" id="tPatch" value="0" min="0" max="99"></label>
-      <button id="btnPatch" type="button" disabled>Richiama patch</button>
+    <div class="card">
+      <label for="gear">La tua attrezzatura</label>
+      <textarea id="gear" rows="3" placeholder="es. Fender Stratocaster single coil; G3 nell'ingresso di un Fender Blues Junior, simulazione cassa spenta"></textarea>
+      <p class="muted">Claude la usa per compensare il suono: pickup, ampli o cuffie, dove esce il G3.</p>
     </div>
-  </section>
-
-  <section class="card">
-    <h2>4 · Impara un effetto</h2>
-    <small>Scrivi il nome come sul display, premi “Impara”, poi seleziona quell'effetto sul pedale.</small>
-    <div class="row">
-      <input type="text" id="lName" placeholder="es. VX COMBO" style="flex:1;min-width:160px">
-      <button id="btnLearn" type="button" disabled>Impara</button>
+    <div class="card">
+      <label style="flex-direction:row;align-items:center;gap:10px;color:var(--text);font-size:15px"><input id="sim" type="checkbox" style="width:22px;min-height:22px"> Modalità simulazione</label>
+      <p class="muted">Crea le patch e mostra i messaggi MIDI senza inviarli al pedale. Si attiva da sola se il G3 non è collegato.</p>
     </div>
-    <div class="status" id="lStatus"></div>
-    <div class="learned" id="learned"></div>
-    <div class="row"><button id="btnCopyLearned" type="button">Copia elenco appreso</button></div>
+    <div class="card">
+      <h3>Effetti appresi</h3>
+      <p class="muted" id="learnedSum"></p>
+      <div class="row"><button id="learnedCopy" type="button">Copia</button><button id="learnedPaste" type="button">Incolla da testo</button><button id="learnedReset" type="button">Azzera</button></div>
+    </div>
+    <p class="muted">g3tone · Zoom G3 · protocollo SysEx da verificare con il Monitor.</p>
   </section>
 </main>
 
+<div id="toast" role="status" aria-live="polite"></div>
+
+<nav aria-label="Sezioni">
+  <button type="button" data-tab="suono" class="sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 12h3l2-6 4 12 2-6h7"/></svg>Suono</button>
+  <button type="button" data-tab="preset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Preset</button>
+  <button type="button" data-tab="monitor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h13"/></svg>Monitor</button>
+  <button type="button" data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Impostazioni</button>
+</nav>
+
 <script>
 (function () {
-  var ZOOM = 0x52, DEFAULT_MODEL = 0x59;
-  var midi = null, inp = null, out = null, model = DEFAULT_MODEL;
-  var learning = null, learned = {}, logLines = [];
-  var $ = function (id) { return document.getElementById(id); };
+'use strict';
 
-  try { learned = JSON.parse(localStorage.getItem('g3learned') || '{}'); } catch (e) { learned = {}; }
+/* ============================================================
+   CATALOGO EFFETTI G3 (da completare e verificare sul pedale)
+   L'ordine dei parametri deve seguire le pagine del display.
+   ============================================================ */
+var CATALOG = {
+  slots: 6,
+  effects: [
+    { name:'Comp', cat:'dinamica', desc:'Compressore stile MXR Dyna Comp, sustain morbido',
+      params:[['Sense',0,10],['Tone',0,10],['Level',0,150],['ATTCK',0,1]] },
+    { name:'TS Boost', cat:'drive', desc:'Overdrive stile Tube Screamer, medi in evidenza, ideale per crunch leggero',
+      params:[['Gain',0,100],['Tone',0,100],['Level',0,150]] },
+    { name:'Rat', cat:'drive', desc:'Distorsore stile ProCo RAT; con gain basso dà un crunch grasso',
+      params:[['Gain',0,100],['Tone',0,100],['Level',0,150]] },
+    { name:'VX COMBO', cat:'ampli', desc:'Simulazione Vox AC30 Top Boost, chime e crunch dinamico',
+      params:[['Gain',0,100],['Tube',0,100],['Level',0,150],['Trebl',0,100],['Middl',0,100],['Bass',0,100],['Prese',0,100],['CAB',0,1]] },
+    { name:'FD COMBO', cat:'ampli', desc:'Simulazione Fender Twin Reverb, pulito brillante, molto headroom',
+      params:[['Gain',0,100],['Tube',0,100],['Level',0,150],['Trebl',0,100],['Middl',0,100],['Bass',0,100],['Prese',0,100],['CAB',0,1]] },
+    { name:'BG CRUNCH', cat:'ampli', desc:'Simulazione Mesa Boogie Mark, crunch caldo e compresso',
+      params:[['Gain',0,100],['Tube',0,100],['Level',0,150],['Trebl',0,100],['Middl',0,100],['Bass',0,100],['Prese',0,100],['CAB',0,1]] },
+    { name:'Chorus', cat:'modulazione', desc:'Chorus classico stile Boss CE',
+      params:[['Depth',0,100],['Rate',1,50],['Mix',0,100],['Tone',0,10],['Level',0,150]] },
+    { name:'Phaser', cat:'modulazione', desc:'Phaser stile MXR Phase 90',
+      params:[['Rate',1,50],['Color',0,3],['Level',0,150]] },
+    { name:'Delay', cat:'delay', desc:'Delay digitale pulito, tempo in millisecondi',
+      params:[['Time',1,4000],['F.B',0,100],['Mix',0,100],['HiDMP',0,10],['Level',0,150]] },
+    { name:'AnalogDly', cat:'delay', desc:'Delay analogico scuro e morbido',
+      params:[['Time',1,4000],['F.B',0,100],['Mix',0,100],['Level',0,150]] },
+    { name:'Room', cat:'riverbero', desc:'Riverbero di stanza, ambiente naturale e corto',
+      params:[['Decay',1,30],['Tone',0,10],['Mix',0,100],['Level',0,150]] },
+    { name:'Spring', cat:'riverbero', desc:'Riverbero a molla stile ampli Fender',
+      params:[['Decay',1,30],['Tone',0,10],['Mix',0,100],['Level',0,150]] },
+    { name:'Hall', cat:'riverbero', desc:'Riverbero di sala ampio',
+      params:[['Decay',1,30],['Tone',0,10],['Mix',0,100],['Level',0,150]] }
+  ]
+};
+var FX = {}; CATALOG.effects.forEach(function (e) { FX[e.name.toLowerCase()] = e; });
 
-  function hex(bytes) { return Array.prototype.map.call(bytes, function (b) { return ('0' + b.toString(16).toUpperCase()).slice(-2); }).join(' '); }
-  function setStatus(msg, kind) { var s = $('status'); s.textContent = msg; s.className = 'status' + (kind ? ' ' + kind : ''); }
-  function paramName(p) { return p === 0 ? 'on/off' : p === 1 ? 'tipo effetto' : 'parametro ' + (p - 1); }
+/* ============================================================
+   STATO PERSISTENTE
+   ============================================================ */
+function load(k, d) { try { var v = localStorage.getItem('g3tone.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }
+function store(k, v) { try { localStorage.setItem('g3tone.' + k, JSON.stringify(v)); } catch (e) {} }
 
-  function decode(d) {
-    if (d[0] === 0xF0 && d[1] === 0x7E && d[3] === 0x06 && d[4] === 0x02 && d[5] === ZOOM) return 'Risposta identità: modello Zoom 0x' + hex([d[6]]);
-    if (d[0] === 0xF0 && d[1] === ZOOM && d.length >= 10 && d[4] === 0x31) {
-      var v = (d[7] & 0x7F) | ((d[8] & 0x7F) << 7);
-      return 'Slot ' + (d[5] + 1) + ' · ' + paramName(d[6]) + ' = ' + v;
+var S = {
+  tab: 'suono',
+  apiKey: load('apiKey', ''),
+  model: load('model', 'claude-sonnet-5-5'),
+  gear: load('gear', ''),
+  simForced: load('sim', false),
+  learned: load('learned', {}),
+  mine: load('mine', []),
+  patch: null, history: [], busy: false,
+  bank: 0, selPatch: null,
+  learning: null
+};
+
+var $ = function (id) { return document.getElementById(id); };
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]; }); }
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function hex(b) { return Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16).toUpperCase()).slice(-2); }).join(' '); }
+function label(n) { return 'ABCDEFGHIJ'[Math.floor(n / 10)] + (n % 10); }
+
+var toastT;
+function toast(msg, isErr) {
+  var t = $('toast'); t.textContent = msg; t.className = isErr ? 'err' : ''; t.style.display = 'block';
+  clearTimeout(toastT); toastT = setTimeout(function () { t.style.display = 'none'; }, isErr ? 6000 : 3000);
+}
+
+/* ============================================================
+   MIDI (Web MIDI, Chrome)
+   ============================================================ */
+var ZOOM = 0x52;
+var M = { access: null, inp: null, out: null, model: 0x59, next: 0, identified: false };
+var LOG = [];
+
+function connected() { return !!(M.inp && M.out); }
+function simulating() { return S.simForced || !connected(); }
+
+function addLog(text, bytes, dir) {
+  LOG.unshift({ text: text, hex: hex(bytes), dir: dir });
+  if (LOG.length > 400) LOG.length = 400;
+  if (S.tab === 'monitor') renderLog();
+}
+
+function rawSend(bytes, text) {
+  var sim = simulating();
+  if (!sim) {
+    var t = Math.max(performance.now(), M.next);
+    try { M.out.send(bytes, t); } catch (e) { toast('Invio MIDI non riuscito: ' + e.message, true); return; }
+    M.next = t + 20; // il pedale non gradisce raffiche troppo veloci
+  }
+  addLog((sim ? '[sim] ' : '') + text, bytes, 'out');
+}
+function sysex(payload, text) { rawSend([0xF0, ZOOM, 0x00, M.model].concat(payload, [0xF7]), text); }
+function paramName(i) { return i === 0 ? 'on/off' : i === 1 ? 'tipo effetto' : 'parametro ' + (i - 1); }
+function setParam(slot, idx, v, text) {
+  v = Math.max(0, Math.min(16383, Math.round(v)));
+  sysex([0x31, slot, idx, v & 0x7F, (v >> 7) & 0x7F], 'Slot ' + (slot + 1) + ' · ' + (text || paramName(idx)) + ' = ' + v);
+}
+function editorMode() { sysex([0x50], 'Modalità editor ON'); }
+function programChange(n) { rawSend([0xC0, n], 'Cambio patch → ' + label(n)); }
+
+function onMidi(ev) {
+  var d = ev.data;
+  if (d[0] === 0xF8 || d[0] === 0xFE) return;
+  var text = 'Messaggio MIDI';
+  if (d[0] === 0xF0 && d[1] === 0x7E && d[3] === 0x06 && d[4] === 0x02 && d[5] === ZOOM) {
+    M.model = d[6]; M.identified = true; text = 'Identità: modello Zoom 0x' + hex([d[6]]); renderConn();
+  } else if (d[0] === 0xF0 && d[1] === ZOOM && d.length >= 10 && d[4] === 0x31) {
+    var v = (d[7] & 0x7F) | ((d[8] & 0x7F) << 7);
+    text = 'Slot ' + (d[5] + 1) + ' · ' + paramName(d[6]) + ' = ' + v;
+    if (S.learning && d[6] === 1) {
+      S.learned[S.learning] = v; store('learned', S.learned);
+      $('learnStatus').textContent = 'Appreso: ' + S.learning + ' = ' + v;
+      toast(S.learning + ' appreso');
+      S.learning = null; renderLearn();
     }
-    if (d[0] === 0xF0 && d[1] === ZOOM) return 'SysEx Zoom, comando 0x' + hex([d[4]]);
-    if ((d[0] & 0xF0) === 0xC0) return 'Cambio patch → ' + d[1];
-    if ((d[0] & 0xF0) === 0xB0) return 'Control Change ' + d[1] + ' = ' + d[2];
-    return 'Messaggio MIDI';
+  } else if (d[0] === 0xF0 && d[1] === ZOOM) {
+    text = 'SysEx Zoom, comando 0x' + hex([d[4]]);
+  } else if ((d[0] & 0xF0) === 0xC0) {
+    text = 'Il pedale è passato alla patch ' + label(d[1]); S.selPatch = d[1];
   }
+  addLog(text, d, 'in');
+}
 
-  function addLog(text, bytes, dir) {
-    if (dir === 'out' && !$('chkOut').checked) return;
-    var li = document.createElement('li');
-    if (dir === 'out') li.className = 'out';
-    var t = document.createElement('div'); t.className = 't'; t.textContent = (dir === 'out' ? '→ ' : '← ') + text;
-    var h = document.createElement('div'); h.className = 'h'; h.textContent = hex(bytes);
-    li.appendChild(t); li.appendChild(h);
-    var log = $('log'); log.insertBefore(li, log.firstChild);
-    while (log.children.length > 300) log.removeChild(log.lastChild);
-    logLines.unshift((dir === 'out' ? 'OUT ' : 'IN  ') + hex(bytes) + '   ' + text);
-    if (logLines.length > 1000) logLines.pop();
+function bindPorts() {
+  if (!M.access) return;
+  if (M.inp) M.inp.onmidimessage = null;
+  M.inp = M.out = null;
+  M.access.inputs.forEach(function (p) { if (!M.inp && /zoom|g3/i.test(p.name || '')) M.inp = p; });
+  M.access.outputs.forEach(function (p) { if (!M.out && /zoom|g3/i.test(p.name || '')) M.out = p; });
+  if (!M.inp) M.access.inputs.forEach(function (p) { if (!M.inp) M.inp = p; });
+  if (!M.out) M.access.outputs.forEach(function (p) { if (!M.out) M.out = p; });
+  if (M.inp) M.inp.onmidimessage = onMidi;
+  M.identified = false;
+  if (connected()) {
+    rawSend([0xF0, 0x7E, 0x7F, 0x06, 0x01, 0xF7], 'Richiesta identità');
+    editorMode();
   }
+  renderConn(); renderSuono();
+}
 
-  function send(bytes, label) {
-    if (!out) { setStatus('Nessuna uscita MIDI selezionata.', 'err'); return; }
-    try { out.send(bytes); addLog(label, bytes, 'out'); }
-    catch (e) { setStatus('Invio non riuscito: ' + e.message, 'err'); }
+function connect() {
+  if (connected()) { renderConn(); toast('G3 già collegato' + (M.identified ? ' (modello 0x' + hex([M.model]) + ')' : '')); return; }
+  if (!navigator.requestMIDIAccess) { toast('Questo browser non supporta il MIDI: usa Chrome su Android o PC.', true); return; }
+  navigator.requestMIDIAccess({ sysex: true }).then(function (a) {
+    M.access = a; a.onstatechange = bindPorts; bindPorts();
+    if (!connected()) toast('Nessun dispositivo MIDI trovato: controlla cavo e alimentazione del G3.', true);
+    else toast('G3 collegato');
+  }, function (e) { toast('Accesso MIDI negato o non disponibile. Consenti l’accesso ai dispositivi MIDI quando Chrome lo chiede.', true); });
+}
+
+function renderConn() {
+  var b = $('conn'), l = $('connLabel');
+  if (connected() && !S.simForced) { b.className = 'pill ok'; l.textContent = 'G3 collegato'; }
+  else if (connected()) { b.className = 'pill sim'; l.textContent = 'G3 · simulazione'; }
+  else { b.className = 'pill'; l.textContent = 'Collega G3'; }
+}
+
+/* ============================================================
+   PATCH: validazione e invio
+   ============================================================ */
+function validate(p) {
+  var warns = [];
+  if (!p || !Array.isArray(p.effects) || !p.effects.length) throw new Error('la risposta non contiene effetti');
+  p.effects = p.effects.filter(function (f) {
+    var spec = FX[String(f.effect || '').toLowerCase()];
+    if (!spec) { warns.push('Effetto sconosciuto ignorato: ' + f.effect); return false; }
+    f.effect = spec.name;
+    var clean = {}, given = f.params || {};
+    Object.keys(given).forEach(function (k) {
+      var ps = spec.params.find(function (q) { return q[0].toLowerCase() === k.toLowerCase(); });
+      if (!ps) { warns.push(spec.name + ': parametro ' + k + ' ignorato'); return; }
+      var v = Math.round(Number(given[k]));
+      if (isNaN(v)) return;
+      if (v < ps[1] || v > ps[2]) { warns.push(spec.name + '.' + ps[0] + ' ' + v + ' → riportato tra ' + ps[1] + ' e ' + ps[2]); v = Math.max(ps[1], Math.min(ps[2], v)); }
+      clean[ps[0]] = v;
+    });
+    f.params = clean;
+    if (f.on === undefined) f.on = true;
+    return true;
+  });
+  if (!p.effects.length) throw new Error('nessun effetto valido nella risposta');
+  if (p.effects.length > CATALOG.slots) { warns.push('Più di 6 effetti: tengo i primi 6'); p.effects = p.effects.slice(0, CATALOG.slots); }
+  p.name = String(p.name || 'Senza nome').slice(0, 24);
+  return warns;
+}
+
+function sendPatch(p) {
+  editorMode();
+  for (var slot = 0; slot < CATALOG.slots; slot++) {
+    var f = p.effects[slot];
+    if (!f) { setParam(slot, 0, 0, 'OFF (slot libero)'); continue; }
+    var spec = FX[f.effect.toLowerCase()];
+    var tid = S.learned[spec.name];
+    if (tid != null) setParam(slot, 1, tid, 'effetto ' + spec.name);
+    setParam(slot, 0, f.on ? 1 : 0, f.on ? 'ON' : 'OFF');
+    spec.params.forEach(function (ps, i) { if (f.params[ps[0]] != null) setParam(slot, 2 + i, f.params[ps[0]], ps[0]); });
   }
-  function sysex(payload, label) { send([0xF0, ZOOM, 0x00, model].concat(payload, [0xF7]), label); }
+}
 
-  function onMessage(ev) {
-    var d = ev.data;
-    if (d[0] === 0xF8 || d[0] === 0xFE) return; // clock / active sensing
-    if (d[0] === 0xF0 && d[1] === 0x7E && d[3] === 0x06 && d[4] === 0x02 && d[5] === ZOOM) {
-      model = d[6];
-      setStatus('G3 collegato · modello Zoom 0x' + hex([model]), 'ok');
-    }
-    addLog(decode(d), d, 'in');
-    if (learning && d[0] === 0xF0 && d[1] === ZOOM && d[4] === 0x31 && d[6] === 1) {
-      var v = (d[7] & 0x7F) | ((d[8] & 0x7F) << 7);
-      learned[learning] = v;
-      try { localStorage.setItem('g3learned', JSON.stringify(learned)); } catch (e) {}
-      $('lStatus').textContent = 'Appreso: ' + learning + ' = ' + v;
-      $('lStatus').className = 'status ok';
-      learning = null; showLearned();
-    }
+/* ============================================================
+   CLAUDE
+   ============================================================ */
+var TOOL = {
+  name: 'set_g3_patch',
+  description: 'Imposta una patch sul multieffetto Zoom G3 usando solo effetti e parametri del catalogo.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      name: { type: 'string', description: 'Nome patch, massimo 10 caratteri' },
+      notes: { type: 'string', description: 'In italiano, 2-3 frasi: scelte fatte e consigli su chitarra, pickup e tocco' },
+      effects: {
+        type: 'array', maxItems: 6,
+        description: 'Catena in ordine di segnale (slot 1 = primo effetto)',
+        items: { type: 'object', properties: {
+          effect: { type: 'string', description: 'Nome esatto dal catalogo' },
+          on: { type: 'boolean' },
+          params: { type: 'object', additionalProperties: { type: 'number' } }
+        }, required: ['effect', 'params'] }
+      }
+    },
+    required: ['name', 'notes', 'effects']
   }
+};
 
-  function fillPorts() {
-    var si = $('selIn'), so = $('selOut');
-    si.innerHTML = ''; so.innerHTML = '';
-    var pick = function (sel, map) {
-      var best = null;
-      map.forEach(function (p) {
-        var o = document.createElement('option'); o.value = p.id; o.textContent = p.name || p.id; sel.appendChild(o);
-        if (!best && /zoom|g3/i.test(p.name || '')) best = p.id;
-      });
-      if (best) sel.value = best;
-      return sel.options.length;
+function systemPrompt() {
+  var cat = CATALOG.effects.map(function (e) {
+    return { name: e.name, category: e.cat, description: e.desc, params: e.params.map(function (p) { return { name: p[0], min: p[1], max: p[2] }; }) };
+  });
+  return [
+    'Sei un tecnico del suono per chitarristi esperto del multieffetto Zoom G3.',
+    'Ricevi la descrizione di un suono (chitarrista, brano, album, aggettivi) oppure un ritocco alla patch attuale,',
+    'e rispondi SEMPRE chiamando lo strumento set_g3_patch con la patch completa.',
+    '',
+    'Metodo:',
+    '1. Ricostruisci la catena reale dell’artista in quel brano o periodo: chitarra, pickup, ampli, pedali, effetti di studio.',
+    '2. Mappala sugli effetti del catalogo più vicini per carattere; usa SOLO nomi e parametri del catalogo, nei range indicati.',
+    '3. Ordine del segnale: dinamica → drive → ampli → modulazione → delay → riverbero. Massimo 6 effetti; meglio pochi e ben regolati.',
+    '4. Regola i valori pensando a come suona il G3: livelli bilanciati (Level degli effetti intorno a 100), delay e riverberi discreti salvo richiesta.',
+    '5. Se c’è una patch attuale e la richiesta è un ritocco ("meno gain", "più medi", "togli il chorus"), modifica solo ciò che serve e lascia il resto identico.',
+    '   Se la richiesta descrive un suono nuovo, crea una patch nuova.',
+    '6. Nelle note, in italiano e brevi: cosa hai riprodotto, cosa il G3 non può riprodurre (es. semi-acustica) e come compensare suonando.',
+    '7. Se l’utente indica la sua attrezzatura, adatta equalizzazione e gain (es. humbucker scuri → meno bassi; uscita in ampli già colorato → CAB spento).',
+    '',
+    'Catalogo effetti disponibili (JSON):',
+    JSON.stringify(cat)
+  ].join('\n');
+}
+
+function compact(p) {
+  return { name: p.name, effects: p.effects.map(function (f) { return { effect: f.effect, on: f.on, params: f.params }; }) };
+}
+
+function userMessage(req) {
+  var parts = [];
+  if (S.gear.trim()) parts.push('La mia attrezzatura: ' + S.gear.trim());
+  var ex = S.mine.slice(-5);
+  if (ex.length) {
+    parts.push('Patch che ho già approvato sul mio G3 (usale come riferimento di gusto e livelli):');
+    ex.forEach(function (m) { parts.push('- Richiesta "' + m.req + '": ' + JSON.stringify(compact(m))); });
+  }
+  if (S.patch) parts.push('Patch attuale sul pedale: ' + JSON.stringify(compact(S.patch)));
+  parts.push('Richiesta: ' + req);
+  return parts.join('\n\n');
+}
+
+function askClaude(req) {
+  return fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      'x-api-key': S.apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: S.model, max_tokens: 2000,
+      system: systemPrompt(),
+      tools: [TOOL], tool_choice: { type: 'tool', name: TOOL.name },
+      messages: [{ role: 'user', content: userMessage(req) }]
+    })
+  }).then(function (r) {
+    return r.json().catch(function () { return {}; }).then(function (j) {
+      if (!r.ok) {
+        var m = (j.error && j.error.message) || ('errore ' + r.status);
+        if (r.status === 401) m = 'chiave API non valida: controllala nelle Impostazioni';
+        else if (r.status === 429) m = 'troppe richieste o credito esaurito: riprova tra poco';
+        else if (r.status === 404) m = 'modello non disponibile: scegline un altro nelle Impostazioni';
+        throw new Error(m);
+      }
+      var tu = (j.content || []).find(function (b) { return b.type === 'tool_use'; });
+      if (!tu) throw new Error('Claude non ha restituito una patch');
+      return tu.input;
+    });
+  });
+}
+
+function run(req) {
+  req = (req || '').trim();
+  if (!req || S.busy) return;
+  if (!S.apiKey) { toast('Inserisci la chiave API nelle Impostazioni.', true); switchTab('set'); return; }
+  S.busy = true; renderSuono();
+  askClaude(req).then(function (p) {
+    var warns = validate(p);
+    p.req = req; p.warns = warns;
+    if (S.patch) { S.history.push(S.patch); if (S.history.length > 20) S.history.shift(); }
+    S.patch = p;
+    $('req').value = '';
+    sendPatch(p);
+    toast('“' + p.name + '” ' + (simulating() ? 'creata (simulazione)' : 'inviata al G3'));
+  }).catch(function (e) {
+    toast('Non riuscito: ' + (e && e.message ? e.message : e), true);
+  }).then(function () { S.busy = false; renderSuono(); });
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+function renderSuono() {
+  var p = S.patch;
+  var chips = p ? ['meno gain', 'più gain', 'più medi', 'meno delay', 'togli il riverbero'] : ['Scofield in “A Go Go”', 'Gilmour in “Comfortably Numb”', 'pulito jazz caldo', 'blues texano anni ’80'];
+  $('chips').innerHTML = chips.map(function (c, i) { return '<button type="button" class="chip" data-chip="' + i + '">' + esc(c) + '</button>'; }).join('');
+  Array.prototype.forEach.call($('chips').children, function (b, i) { b.onclick = function () { run(chips[i]); }; });
+
+  $('go').disabled = S.busy;
+  $('go').innerHTML = S.busy ? '<span class="spinner" aria-hidden="true"></span>Claude sta preparando il suono…' : (p ? 'Applica il ritocco' : 'Crea e invia al G3');
+  $('goHint').textContent = !S.apiKey ? 'Prima inserisci la chiave API nelle Impostazioni.'
+    : simulating() ? 'Simulazione: le patch vengono create ma non inviate al pedale.' : '';
+
+  $('result').classList.toggle('hidden', !p);
+  if (!p) return;
+  $('pName').textContent = p.name;
+  var active = p.effects.filter(function (f) { return f.on; }).length;
+  $('pState').textContent = (simulating() ? 'simulata' : '✓ inviata') + ' · ' + active + ' attivi';
+  $('pReq').textContent = '“' + p.req + '”';
+  $('pNotes').textContent = p.notes || '';
+  $('slots').innerHTML = p.effects.map(function (f, i) {
+    var spec = FX[f.effect.toLowerCase()];
+    var params = spec.params.filter(function (ps) { return f.params[ps[0]] != null; }).map(function (ps) { return ps[0] + ' ' + f.params[ps[0]]; }).join(' · ');
+    var miss = S.learned[spec.name] == null ? '<span class="missing">tipo non appreso: sul pedale resta l’effetto attuale</span>' : '';
+    return '<button type="button" class="slot' + (f.on ? '' : ' off') + '" data-i="' + i + '">' +
+      '<span class="num">' + (i + 1) + '</span><span class="body"><span class="name">' + esc(f.effect) + '<span class="cat">' + esc(spec.cat) + '</span></span>' +
+      '<span class="params">' + esc(params) + '</span>' + miss + '</span><span class="state">' + (f.on ? 'ON' : 'OFF') + '</span></button>';
+  }).join('');
+  Array.prototype.forEach.call($('slots').children, function (b) {
+    b.onclick = function () {
+      var i = +b.getAttribute('data-i'); var f = S.patch.effects[i];
+      S.history.push(clone(S.patch)); f.on = !f.on;
+      setParam(i, 0, f.on ? 1 : 0, f.on ? 'ON' : 'OFF'); renderSuono();
     };
-    var nIn = pick(si, midi.inputs), nOut = pick(so, midi.outputs);
-    bindPorts();
-    if (!nIn || !nOut) setStatus('Nessun dispositivo MIDI trovato. Controlla cavo e alimentazione del G3, poi ricollega.', 'err');
-  }
-
-  function bindPorts() {
-    if (inp) inp.onmidimessage = null;
-    inp = midi.inputs.get($('selIn').value) || null;
-    out = midi.outputs.get($('selOut').value) || null;
-    if (inp) inp.onmidimessage = onMessage;
-    var ready = !!(inp && out);
-    ['btnEditor', 'btnSend', 'btnPatch', 'btnLearn'].forEach(function (id) { $(id).disabled = !ready; });
-    if (ready) {
-      setStatus('Porte aperte: ' + (inp.name || '') + '. Verifico il modello…');
-      send([0xF0, 0x7E, 0x7F, 0x06, 0x01, 0xF7], 'Richiesta identità');
-      setTimeout(function () { if (!/collegato/.test($('status').textContent)) setStatus('Porte aperte, ma il pedale non ha risposto alla richiesta di identità. Uso il modello 0x59: prova comunque la modalità editor.'); }, 1500);
-    }
-  }
-
-  function showLearned() {
-    var keys = Object.keys(learned);
-    $('learned').textContent = keys.length ? keys.map(function (k) { return k + ' = ' + learned[k]; }).join('\n') : 'Nessun effetto appreso.';
-  }
-
-  function copy(text, okMsg) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function () { setStatus(okMsg, 'ok'); }, function () { setStatus('Copia non riuscita.', 'err'); });
-    } else setStatus('Copia non supportata da questo browser.', 'err');
-  }
-
-  $('btnConnect').addEventListener('click', function () {
-    if (!navigator.requestMIDIAccess) { setStatus('Questo browser non supporta il MIDI. Usa Chrome per Android o per PC.', 'err'); return; }
-    navigator.requestMIDIAccess({ sysex: true }).then(function (m) {
-      midi = m; fillPorts();
-      midi.onstatechange = function () { fillPorts(); };
-    }, function (e) { setStatus('Accesso MIDI negato o non disponibile (' + (e && e.message || e) + '). Consenti l’accesso ai dispositivi MIDI quando Chrome lo chiede.', 'err'); });
   });
-  $('selIn').addEventListener('change', bindPorts);
-  $('selOut').addEventListener('change', bindPorts);
-  $('btnEditor').addEventListener('click', function () { sysex([0x50], 'Modalità editor ON'); });
-  $('btnClear').addEventListener('click', function () { $('log').innerHTML = ''; logLines = []; });
-  $('btnCopy').addEventListener('click', function () { copy(logLines.join('\n'), 'Registro copiato: incollalo nella chat.'); });
-  $('btnCopyLearned').addEventListener('click', function () { copy(JSON.stringify(learned, null, 2), 'Elenco copiato: incollalo nella chat.'); });
+  $('warns').innerHTML = (p.warns || []).map(function (w) { return '<div class="warn">• ' + esc(w) + '</div>'; }).join('');
+  $('undo').disabled = !S.history.length;
+}
 
-  for (var s = 0; s < 6; s++) { var o = document.createElement('option'); o.value = s; o.textContent = s + 1; $('tSlot').appendChild(o); }
-  for (var p = 0; p < 10; p++) { var q = document.createElement('option'); q.value = p; q.textContent = paramName(p); $('tParam').appendChild(q); }
-  $('tParam').value = 2;
+function renderPreset() {
+  $('banks').innerHTML = 'ABCDEFGHIJ'.split('').map(function (l, i) { return '<button type="button" class="' + (i === S.bank ? 'sel' : '') + '" data-b="' + i + '">' + l + '</button>'; }).join('');
+  Array.prototype.forEach.call($('banks').children, function (b) { b.onclick = function () { S.bank = +b.getAttribute('data-b'); renderPreset(); }; });
+  var html = '';
+  for (var i = 0; i < 10; i++) {
+    var n = S.bank * 10 + i;
+    html += '<button type="button" class="patch' + (n === S.selPatch ? ' sel' : '') + '" data-n="' + n + '"><b>' + label(n) + '</b><span>Patch ' + label(n) + '</span></button>';
+  }
+  $('patches').innerHTML = html;
+  Array.prototype.forEach.call($('patches').children, function (b) {
+    b.onclick = function () { var n = +b.getAttribute('data-n'); S.selPatch = n; programChange(n); renderPreset(); toast('Patch ' + label(n) + (simulating() ? ' (simulazione)' : ' richiamata')); };
+  });
+  $('mine').innerHTML = S.mine.length ? S.mine.map(function (m, i) {
+    return '<div class="mine"><button type="button" data-m="' + i + '"><span>' + esc(m.name) + '</span><small>“' + esc(m.req) + '”</small></button>' +
+      '<button type="button" data-del="' + i + '" aria-label="Elimina ' + esc(m.name) + '">✕</button></div>';
+  }).join('') : '<p class="muted">Ancora nessuna: crea un suono e premi “Salva tra le mie”.</p>';
+  Array.prototype.forEach.call($('mine').querySelectorAll('[data-m]'), function (b) {
+    b.onclick = function () {
+      var m = clone(S.mine[+b.getAttribute('data-m')]);
+      if (S.patch) S.history.push(S.patch);
+      S.patch = m; sendPatch(m); switchTab('suono'); toast('“' + m.name + '” ' + (simulating() ? 'caricata (simulazione)' : 'inviata al G3'));
+    };
+  });
+  Array.prototype.forEach.call($('mine').querySelectorAll('[data-del]'), function (b) {
+    b.onclick = function () { S.mine.splice(+b.getAttribute('data-del'), 1); store('mine', S.mine); renderPreset(); };
+  });
+}
 
-  $('btnSend').addEventListener('click', function () {
-    var slot = +$('tSlot').value, param = +$('tParam').value, v = Math.max(0, Math.min(16383, parseInt($('tVal').value, 10) || 0));
-    sysex([0x31, slot, param, v & 0x7F, (v >> 7) & 0x7F], 'Slot ' + (slot + 1) + ' · ' + paramName(param) + ' = ' + v);
+function renderLog() {
+  $('logCount').textContent = LOG.length + ' messaggi';
+  $('log').innerHTML = LOG.slice(0, 200).map(function (l) {
+    return '<li class="' + (l.dir === 'out' ? 'out' : '') + '">' + (l.dir === 'out' ? '→ ' : '← ') + esc(l.text) + '<div class="h">' + l.hex + '</div></li>';
+  }).join('');
+}
+
+function renderLearn() {
+  $('learnSel').innerHTML = CATALOG.effects.map(function (e) {
+    var id = S.learned[e.name];
+    return '<option value="' + esc(e.name) + '">' + esc(e.name) + (id != null ? '  ✓ ' + id : '  — da imparare') + '</option>';
+  }).join('');
+  var n = Object.keys(S.learned).length;
+  $('learnedSum').textContent = n + ' di ' + CATALOG.effects.length + ' effetti appresi' + (n ? ': ' + Object.keys(S.learned).map(function (k) { return k + ' = ' + S.learned[k]; }).join(', ') : '.');
+}
+
+function renderSettings() {
+  $('apiKey').value = S.apiKey; $('model').value = S.model; $('gear').value = S.gear; $('sim').checked = S.simForced;
+  renderLearn();
+}
+
+function switchTab(t) {
+  S.tab = t;
+  ['suono', 'preset', 'monitor', 'set'].forEach(function (k) { $('tab-' + k).classList.toggle('hidden', k !== t); });
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.classList.toggle('sel', b.getAttribute('data-tab') === t); });
+  if (t === 'suono') renderSuono();
+  if (t === 'preset') renderPreset();
+  if (t === 'monitor') { renderLog(); renderLearn(); }
+  if (t === 'set') renderSettings();
+  window.scrollTo(0, 0);
+}
+
+function copyText(text, ok) {
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { toast(ok); }, function () { toast('Copia non riuscita', true); });
+  else toast('Copia non supportata da questo browser', true);
+}
+
+/* ============================================================
+   EVENTI
+   ============================================================ */
+Array.prototype.forEach.call(document.querySelectorAll('nav button'), function (b) { b.onclick = function () { switchTab(b.getAttribute('data-tab')); }; });
+$('conn').onclick = connect;
+$('go').onclick = function () { run($('req').value); };
+$('req').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); run($('req').value); } });
+$('undo').onclick = function () {
+  if (!S.history.length) return;
+  S.patch = S.history.pop(); sendPatch(S.patch); renderSuono(); toast('Tornato alla versione precedente');
+};
+$('save').onclick = function () {
+  var p = clone(S.patch); delete p.warns;
+  var i = S.mine.findIndex(function (m) { return m.name === p.name && m.req === p.req; });
+  if (i >= 0) S.mine[i] = p; else S.mine.push(p);
+  if (S.mine.length > 50) S.mine.shift();
+  store('mine', S.mine); toast('Salvata tra le tue patch');
+};
+$('resend').onclick = function () { if (S.patch) { sendPatch(S.patch); toast(simulating() ? 'Reinviata (simulazione)' : 'Reinviata al G3'); } };
+$('newSound').onclick = function () { if (S.patch) S.history.push(S.patch); S.patch = null; renderSuono(); $('req').focus(); };
+
+$('learnBtn').onclick = function () {
+  if (!connected()) { toast('Collega prima il G3', true); return; }
+  S.learning = $('learnSel').value;
+  editorMode();
+  $('learnStatus').textContent = 'In attesa: seleziona ' + S.learning + ' sul pedale…';
+};
+$('editorBtn').onclick = function () { editorMode(); };
+$('logClear').onclick = function () { LOG = []; renderLog(); };
+$('logCopy').onclick = function () { copyText(LOG.map(function (l) { return (l.dir === 'out' ? 'OUT ' : 'IN  ') + l.hex + '   ' + l.text; }).join('\n'), 'Registro copiato: incollalo nella chat'); };
+
+$('apiKey').addEventListener('change', function () { S.apiKey = this.value.trim(); store('apiKey', S.apiKey); toast('Chiave salvata'); });
+$('model').addEventListener('change', function () { S.model = this.value; store('model', S.model); });
+$('gear').addEventListener('change', function () { S.gear = this.value; store('gear', S.gear); toast('Attrezzatura salvata'); });
+$('sim').addEventListener('change', function () { S.simForced = this.checked; store('sim', S.simForced); renderConn(); });
+$('learnedCopy').onclick = function () { copyText(JSON.stringify(S.learned), 'Effetti appresi copiati'); };
+$('learnedPaste').onclick = function () {
+  var box = document.createElement('textarea'); box.rows = 3; box.placeholder = 'Incolla qui il testo copiato e tocca fuori dal riquadro';
+  this.parentNode.parentNode.appendChild(box); box.focus();
+  box.addEventListener('change', function () {
+    try { var o = JSON.parse(box.value); Object.keys(o).forEach(function (k) { if (typeof o[k] === 'number') S.learned[k] = o[k]; }); store('learned', S.learned); renderLearn(); toast('Effetti appresi importati'); box.remove(); }
+    catch (e) { toast('Testo non valido', true); }
   });
-  $('btnPatch').addEventListener('click', function () {
-    var n = Math.max(0, Math.min(99, parseInt($('tPatch').value, 10) || 0));
-    send([0xC0, n], 'Cambio patch → ' + n);
-  });
-  $('btnLearn').addEventListener('click', function () {
-    var name = $('lName').value.trim();
-    if (!name) { $('lStatus').textContent = 'Scrivi prima il nome dell’effetto.'; $('lStatus').className = 'status err'; return; }
-    learning = name;
-    $('lStatus').textContent = 'In attesa: seleziona ' + name + ' sul pedale…'; $('lStatus').className = 'status';
-  });
-  showLearned();
+};
+$('learnedReset').onclick = function () { S.learned = {}; store('learned', S.learned); renderLearn(); toast('Effetti appresi azzerati'); };
+
+renderConn(); renderSuono();
+if (!S.apiKey) $('goHint').textContent = 'Prima inserisci la chiave API nelle Impostazioni.';
 })();
 </script>
 </body>
