@@ -154,7 +154,7 @@
       <p class="muted" id="learnedSum"></p>
       <div class="row"><button id="learnedCopy" type="button">Copia</button><button id="learnedPaste" type="button">Incolla da testo</button><button id="learnedReset" type="button">Azzera</button></div>
     </div>
-    <p class="muted">g3tone · versione 12 dicembre · Zoom G3 · protocollo SysEx da verificare con il Monitor.</p>
+    <p class="muted">g3tone · versione 12 dicembre (2) · Zoom G3 · protocollo SysEx da verificare con il Monitor.</p>
   </section>
 </main>
 
@@ -377,25 +377,39 @@ function sendPatch(p) {
    ============================================================ */
 var TOOL = {
   name: 'set_g3_patch',
-  description: 'Imposta una patch sul multieffetto Zoom G3 usando solo effetti e parametri del catalogo.',
+  description: 'Imposta una patch sul multieffetto Zoom G3 usando solo effetti e parametri del catalogo. Va chiamato a ogni richiesta, con la patch completa.',
+  strict: true,
   input_schema: {
-    type: 'object',
+    type: 'object', additionalProperties: false,
     properties: {
       name: { type: 'string', description: 'Nome patch, massimo 10 caratteri' },
       notes: { type: 'string', description: 'In italiano, 2-3 frasi: scelte fatte e consigli su chitarra, pickup e tocco' },
       effects: {
-        type: 'array', maxItems: 6,
-        description: 'Catena in ordine di segnale (slot 1 = primo effetto)',
-        items: { type: 'object', properties: {
+        type: 'array',
+        description: 'Catena in ordine di segnale (slot 1 = primo effetto), massimo 6 effetti',
+        items: { type: 'object', additionalProperties: false, properties: {
           effect: { type: 'string', description: 'Nome esatto dal catalogo' },
           on: { type: 'boolean' },
-          params: { type: 'object', additionalProperties: { type: 'number' } }
-        }, required: ['effect', 'params'] }
+          params: { type: 'array', description: 'Valori dei parametri del catalogo per questo effetto',
+            items: { type: 'object', additionalProperties: false, properties: {
+              name: { type: 'string', description: 'Nome esatto del parametro dal catalogo' },
+              value: { type: 'number' } }, required: ['name', 'value'] } }
+        }, required: ['effect', 'on', 'params'] }
       }
     },
     required: ['name', 'notes', 'effects']
   }
 };
+
+/* la risposta di Claude usa params come elenco [{name, value}]: lo converto in oggetto */
+function normalize(p) {
+  (p.effects || []).forEach(function (f) {
+    if (Array.isArray(f.params)) {
+      var o = {}; f.params.forEach(function (x) { if (x && x.name != null) o[x.name] = x.value; }); f.params = o;
+    }
+  });
+  return p;
+}
 
 function systemPrompt() {
   var cat = CATALOG.effects.map(function (e) {
@@ -404,7 +418,8 @@ function systemPrompt() {
   return [
     'Sei un tecnico del suono per chitarristi esperto del multieffetto Zoom G3.',
     'Ricevi la descrizione di un suono (chitarrista, brano, album, aggettivi) oppure un ritocco alla patch attuale,',
-    'e rispondi SEMPRE chiamando lo strumento set_g3_patch con la patch completa.',
+    'e rispondi SEMPRE e SOLO chiamando lo strumento set_g3_patch con la patch completa, senza testo prima o dopo.',
+    'Ogni effetto ha on (true/false) e params come elenco di {name, value} con i nomi esatti dei parametri del catalogo.',
     '',
     'Metodo:',
     '1. Ricostruisci la catena reale dell’artista in quel brano o periodo: chitarra, pickup, ampli, pedali, effetti di studio.',
@@ -448,9 +463,9 @@ function askClaude(req) {
       'anthropic-dangerous-direct-browser-access': 'true'
     },
     body: JSON.stringify({
-      model: S.model, max_tokens: 2000,
+      model: S.model, max_tokens: 8000,
       system: systemPrompt(),
-      tools: [TOOL], tool_choice: { type: 'tool', name: TOOL.name },
+      tools: [TOOL], tool_choice: { type: 'auto', disable_parallel_tool_use: true },
       messages: [{ role: 'user', content: userMessage(req) }]
     })
   }).catch(function (e) {
@@ -469,8 +484,12 @@ function askClaude(req) {
         throw new Error(m + (orig ? ' [' + r.status + ': ' + orig + ']' : ''));
       }
       var tu = (j.content || []).find(function (b) { return b.type === 'tool_use'; });
-      if (!tu) throw new Error('Claude non ha restituito una patch');
-      return tu.input;
+      if (tu) return normalize(tu.input);
+      // ripiego: patch scritta come JSON nel testo
+      var txt = (j.content || []).filter(function (b) { return b.type === 'text'; }).map(function (b) { return b.text; }).join('\n');
+      var m = txt.match(/\{[\s\S]*\}/);
+      if (m) { try { return normalize(JSON.parse(m[0])); } catch (e) {} }
+      throw new Error('Claude ha risposto senza una patch' + (txt ? ': ' + txt.slice(0, 160) : '') + '. Riprova o riformula la richiesta');
     });
   });
 }
@@ -635,7 +654,7 @@ $('keyTest').onclick = function () {
   var b = this; if (!S.apiKey) { toast('Prima incolla la chiave', true); return; }
   b.disabled = true; $('keyResult').textContent = 'Provo…';
   fetch('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'content-type': 'application/json', 'x-api-key': S.apiKey, 'anthropic-version': '2023-06-01', 'anthropic-dangerous-direct-browser-access': 'true' },
-    body: JSON.stringify({ model: S.model, max_tokens: 5, messages: [{ role: 'user', content: 'ok' }] }) })
+    body: JSON.stringify({ model: S.model, max_tokens: 64, messages: [{ role: 'user', content: 'ok' }] }) })
   .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
     $('keyResult').textContent = r.ok ? '✓ Chiave e modello funzionano.' : '✗ Errore ' + r.status + ': ' + ((j.error && j.error.message) || 'sconosciuto');
   }); }, function (e) { $('keyResult').textContent = '✗ Connessione non riuscita: ' + (e && e.message || e); })
